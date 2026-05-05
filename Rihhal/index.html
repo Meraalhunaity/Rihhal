@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="day">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="RAHHAL — Your AI-powered travel concierge. Get real-time flight insights, weather-based clothing advice, and smart departure timing." />
+  <title>RAHHAL — Your Personal Travel Concierge</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>" />
+</head>
+<body>
+
+<!-- ── Anti-Gravity Background Canvas ── -->
+<div id="bg-canvas" aria-hidden="true"></div>
+
+<div id="app">
+
+  <!-- ── Header ── -->
+  <header class="app-header">
+    <div class="logo-mark">✈️</div>
+    <div>
+      <div class="logo-text">RAHHAL</div>
+      <div class="logo-sub">Travel Concierge</div>
+    </div>
+    <div class="header-spacer"></div>
+    <div class="header-tag">رحّال</div>
+  </header>
+
+  <!-- ════════════════════════════════════════
+       SEARCH VIEW
+  ════════════════════════════════════════ -->
+  <main id="search-view" class="view view-active" role="main">
+    <div class="search-hero">
+      <div class="rahhal-mascot-wrap">
+        <img src="rahhal_new.png" class="rahhal-mascot" alt="Rahhal Mascot">
+      </div>
+      <h1 class="hero-title">Where are you<br/><span>flying today?</span></h1>
+      <p class="hero-sub">Enter your flight number and we'll handle the rest —<br/>timing, weather, packing, and more.</p>
+    </div>
+
+    <div class="clay-card search-card">
+      <div class="input-group">
+        <div class="input-wrapper">
+          <label class="input-label" for="flight-input">Flight Number</label>
+          <span class="input-icon">✈️</span>
+          <input
+            id="flight-input"
+            class="clay-input"
+            type="text"
+            placeholder="e.g. RJ610"
+            maxlength="10"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Flight number"
+          />
+          <span class="input-hint">Airline code + number (e.g. EK903, WY101)</span>
+        </div>
+        <div class="input-wrapper">
+          <label class="input-label" for="date-input">Travel Date</label>
+          <span class="input-icon">📅</span>
+          <input
+            id="date-input"
+            class="clay-input"
+            type="date"
+            aria-label="Travel date"
+          />
+        </div>
+      </div>
+
+      <button id="search-btn" class="search-btn" aria-label="Find my flight">
+        <span>🔍</span> Find My Flight
+      </button>
+
+      <div class="search-examples">
+        <div class="example-label">Try a demo flight:</div>
+        <div class="example-pills">
+
+          <button class="example-pill" onclick="tryExample('EK903')">EK903 · DXB→LHR</button>
+          <button class="example-pill" onclick="tryExample('WY101')">WY101 · MCT→RUH</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ════════════════════════════════════════
+       LOADING VIEW
+  ════════════════════════════════════════ -->
+  <section id="loading-view" class="view" aria-live="polite" aria-label="Loading flight data">
+    <span class="loading-plane" role="img" aria-label="Airplane">✈️</span>
+    <div id="loading-text">Scanning flight routes...</div>
+    <div class="loading-dots" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════
+       DASHBOARD VIEW
+  ════════════════════════════════════════ -->
+  <section id="dashboard-view" class="view" aria-label="Flight dashboard">
+
+    <button id="back-btn" class="btn-back" aria-label="Back to search">← New Search</button>
+
+    <!-- Alert Banner -->
+    <div id="alert-banner" role="alert" aria-live="assertive">
+      <span id="alert-text"></span>
+    </div>
+
+    <!-- Flight Header -->
+    <div class="dash-header">
+      <div>
+        <div id="dash-flight-number" class="dash-flight-title"></div>
+        <div id="dash-airline" class="dash-airline"></div>
+      </div>
+      <span id="dash-status" class="status-badge"></span>
+    </div>
+
+    <div class="dash-grid">
+
+      <!-- Travel Timeline -->
+      <article class="clay-card dash-card" aria-label="Travel timeline">
+        <div class="card-title">🗺 Travel Timeline</div>
+        <div id="timeline-steps" class="timeline-steps"></div>
+      </article>
+
+      <!-- Departure Timer Card -->
+      <article class="clay-card dash-card" aria-label="Departure timing">
+        <div class="card-title">⏱ When to Leave</div>
+        <div class="depart-main">
+          <div id="depart-emoji" class="depart-emoji"></div>
+          <div>
+            <div class="depart-leave-label">Leave home by</div>
+            <div id="depart-leave-time"></div>
+            <div id="depart-message"></div>
+          </div>
+        </div>
+        <div id="depart-breakdown"></div>
+      </article>
+
+      <!-- Weather Cards -->
+      <article class="clay-card dash-card" aria-label="Weather at origin and destination">
+        <div class="card-title">🌤 Weather at Both Ends</div>
+        <div class="weather-grid">
+          <div id="weather-origin" class="weather-card"></div>
+          <div id="weather-dest"   class="weather-card"></div>
+        </div>
+      </article>
+
+      <!-- Clothing Card -->
+      <article class="clay-card dash-card" aria-label="Clothing recommendations">
+        <div class="card-title">👔 What to Wear</div>
+        <div id="clothing-strategy"></div>
+        <div id="clothing-items" class="clothing-items"></div>
+        <div id="clothing-layered-tip"></div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════
+       ERROR VIEW
+  ════════════════════════════════════════ -->
+  <section id="error-view" class="view" aria-label="Flight not found" aria-live="polite">
+    <div class="clay-card error-card">
+      <span class="error-mascot" role="img" aria-label="Confused Rahhal character">🗺️</span>
+      <h2 class="error-title">We couldn't find this flight!</h2>
+      <p class="error-msg">Let's double-check the number. Make sure you've entered the correct airline code and flight digits (e.g. <strong>RJ610</strong>).</p>
+      <button id="error-back-btn" class="btn-retry" aria-label="Try again">Try Again →</button>
+    </div>
+  </section>
+
+</div><!-- /#app -->
+
+<script src="js/rahhal.js"></script>
+
+</body>
+</html>
